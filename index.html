@@ -96,6 +96,26 @@
             document.querySelector('form[name="contact"]').hidden = false;
             document.getElementById('form-offline').hidden = true;
           }
+          var contact = document.querySelector('form[name="contact"]');
+          // "required" accepts a field of only spaces, so check for real text.
+          ['name', 'message'].forEach(function (n) {
+            contact.elements[n].addEventListener('input', function () { this.setCustomValidity(''); });
+          });
+          // A fast double click must not send the message twice.
+          contact.addEventListener('submit', function (e) {
+            var blank = ['name', 'message'].map(function (n) { return contact.elements[n]; })
+              .filter(function (f) { return f.value.trim() === ''; })[0];
+            if (blank) {
+              e.preventDefault();
+              blank.setCustomValidity('Please write something here.');
+              blank.reportValidity();
+              return;
+            }
+            var button = this.querySelector('button[type="submit"]');
+            if (button.disabled) { e.preventDefault(); return; }
+            button.disabled = true;
+            button.textContent = 'Sending…';
+          });
         </script>
       </div>
     </section>
